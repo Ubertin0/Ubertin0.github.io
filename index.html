@@ -1081,6 +1081,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 }
             });
         });
+
+        // Скрываем плавающие кнопки, когда на экране секция контактов или футер
+        const floatEls = ['.floating-cta', '.telegram-floating-btn']
+            .map(sel => document.querySelector(sel))
+            .filter(Boolean);
+        const indexHideZones = ['#contact', 'footer.footer']
+            .map(sel => document.querySelector(sel))
+            .filter(Boolean);
+        if (floatEls.length && indexHideZones.length && 'IntersectionObserver' in window) {
+            const visibleSet = new Set();
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) visibleSet.add(entry.target);
+                    else visibleSet.delete(entry.target);
+                });
+                const hide = visibleSet.size > 0;
+                floatEls.forEach(el => el.classList.toggle('is-hidden', hide));
+            }, { threshold: 0.08 });
+            indexHideZones.forEach(el => obs.observe(el));
+        }
     </script>
     <a href="#contact" class="floating-cta">Записаться</a>
 

@@ -336,8 +336,8 @@ body { font-family: var(--font-body); color: var(--color-text); background-color
    ========================================= */
 .telegram-floating-btn {
     position: fixed;
-    bottom: 90px;
-    right: 30px;
+    bottom: 24px;
+    right: 24px;
     z-index: 1000;
     background: #0088cc;
     color: white;
@@ -365,7 +365,14 @@ body { font-family: var(--font-body); color: var(--color-text); background-color
     height: 22px;
 }
 
-/* На мобильных центрируем и растягиваем внизу */
+.telegram-floating-btn.is-hidden,
+.floating-cta.is-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(16px) !important;
+}
+
+/* На мобильных: аккуратный нижний ряд без вылета наверх */
 @media (max-width: 768px) {
     .floating-promo {
         bottom: 20px;
@@ -374,11 +381,24 @@ body { font-family: var(--font-body); color: var(--color-text); background-color
         justify-content: center;
     }
 
+    .floating-cta {
+        bottom: 16px;
+        left: 16px;
+        right: 78px;
+        transform: none;
+        justify-content: center;
+        padding: 0.85rem 1.25rem;
+    }
+
+    .floating-cta:hover {
+        transform: translateY(-2px);
+    }
+
     .telegram-floating-btn {
-        bottom: auto;
-        top: 70px;
-        right: 20px;
-        padding: 10px;
+        bottom: 16px;
+        right: 16px;
+        top: auto;
+        padding: 0;
         border-radius: 50%;
         width: 50px;
         height: 50px;

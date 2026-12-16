@@ -351,6 +351,7 @@ def generate_sitemap(posts: list[str], total_pages: int) -> None:
     # Важные статические страницы
     static_pages = [
         ('gruppa.html', '0.9', 'weekly'),
+        ('b2b.html', '0.9', 'monthly'),
         ('education.html', '0.8', 'monthly'),
         ('privacy.html', '0.7', 'yearly'),
     ]

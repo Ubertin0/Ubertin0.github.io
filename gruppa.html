@@ -418,24 +418,22 @@
             line-height: 1.7;
         }
 
-        /* Sticky bottom action bar */
-        .bottom-bar {
+        /* Компактная плавающая кнопка (скрывается на Hero, финальном CTA и футере) */
+        .group-floating-cta {
             position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(250, 248, 245, 0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid var(--color-bg-dark);
-            padding: 10px 20px;
-            text-align: center;
+            right: 24px;
+            bottom: 24px;
             z-index: 999;
-            box-shadow: 0 -4px 20px rgba(58, 53, 48, 0.06);
-        }
-        .bottom-bar .btn {
-            padding: 0.8rem 2rem;
+            border-radius: 100px;
+            padding: 0.88rem 1.6rem;
             font-size: 0.9rem;
+            box-shadow: 0 10px 28px rgba(92, 107, 82, 0.32);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .group-floating-cta.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(16px);
         }
 
         @media (max-width: 900px) {
@@ -463,6 +461,12 @@
                 flex-direction: column;
                 align-items: center;
                 text-align: center;
+            }
+            .group-floating-cta {
+                right: 16px;
+                bottom: 16px;
+                padding: 0.8rem 1.35rem;
+                font-size: 0.84rem;
             }
         }
     </style>
@@ -645,7 +649,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <main class="group-page">
         <!-- Первый экран: Hero + Видео Натальи -->
-        <section class="group-hero">
+        <section class="group-hero" id="group-hero">
             <div class="w">
                 <div class="group-hero__grid">
                     <div class="group-hero__content">
@@ -900,7 +904,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </section>
 
         <!-- Секция: Финальный призыв -->
-        <section class="group-section group-section--alt" style="text-align: center;">
+        <section class="group-section group-section--alt" id="group-final-cta" style="text-align: center;">
             <div class="w">
                 <h2 class="group-section__title" style="text-align: center;">
                     Готовы увидеть себя в отношениях <em>по-новому</em>?
@@ -939,10 +943,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
     </footer>
 
-    <!-- Плавающая нижняя плашка на мобильных -->
-    <div class="bottom-bar">
-        <a class="btn btn--primary" href="https://t.me/NathalieBalandina" target="_blank" rel="noopener">Записаться на встречу</a>
-    </div>
+    <!-- Компактная плавающая кнопка записи -->
+    <a class="btn btn--primary group-floating-cta is-hidden" id="groupFloatingCta" href="https://t.me/NathalieBalandina" target="_blank" rel="noopener">Записаться на встречу</a>
 
     <script>
         // Меню
@@ -968,6 +970,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 nav.classList.remove('scrolled');
             }
         });
+
+        // Скрываем плавающую кнопку на Hero, финальном призыве и футере
+        const groupFloatingCta = document.getElementById('groupFloatingCta');
+        const groupHideZones = ['#group-hero', '#group-final-cta', 'footer.footer']
+            .map(sel => document.querySelector(sel))
+            .filter(Boolean);
+        if (groupFloatingCta && groupHideZones.length && 'IntersectionObserver' in window) {
+            const visibleSet = new Set();
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) visibleSet.add(entry.target);
+                    else visibleSet.delete(entry.target);
+                });
+                groupFloatingCta.classList.toggle('is-hidden', visibleSet.size > 0);
+            }, { threshold: 0.08 });
+            groupHideZones.forEach(el => obs.observe(el));
+        }
     </script>
 </body>
 </html>
