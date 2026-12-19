@@ -2,38 +2,122 @@ User-agent: *
 Allow: /
 Disallow: /article-template.html
 Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 # Разрешаем индексацию и цитирование для AI-поисковиков (GEO / AEO)
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: GPTBot
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /article-template.html
+Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: Yandex
 Allow: /
 Disallow: /article-template.html
 Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 User-agent: Bingbot
 Allow: /
 Disallow: /article-template.html
 Disallow: /post-*.html?*
+Disallow: /build_blog.py
+Disallow: /seo_cache.json
+Disallow: /requirements.txt
+Disallow: /*.md
+Disallow: /*.MD
+Disallow: /*.yml
+Disallow: /.aider.conf.yml
 
 Host: https://balandinatherapy.ru
 Sitemap: https://balandinatherapy.ru/sitemap.xml
