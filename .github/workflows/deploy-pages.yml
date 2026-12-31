@@ -1,0 +1,77 @@
+name: Deploy Static Site to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_run:
+    workflows: ['Update Blog from Telegram']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - name: Build clean public _site artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          rm -rf _site
+          mkdir -p _site
+
+          # Копируем только публичные веб-файлы (без .py, .md, .json, .yml, tools/, article-template.html)
+          for f in *.html; do
+            if [ "$f" != "article-template.html" ]; then
+              cp "$f" _site/
+            fi
+          done
+
+          for f in style.css CNAME robots.txt sitemap.xml llms.txt BingSiteAuth.xml b4e9c7a28d1f4603a59c8e12f74b30d8.txt favicon.ico apple-touch-icon.png *.jpg *.png *.webp *.svg; do
+            if [ -f "$f" ]; then
+              cp "$f" _site/
+            fi
+          done
+
+          if [ -d images ]; then
+            cp -r images _site/images
+          fi
+
+          # Проверяем, что служебные файлы не попали в публичный артефакт
+          for forbidden in build_blog.py requirements.txt seo_cache.json GEMINI.md CLAUDE.MD AUDIT_RESULTS.md article-template.html; do
+            if [ -e "_site/$forbidden" ]; then
+              echo "ERROR: forbidden internal file in _site: $forbidden" >&2
+              exit 1
+            fi
+          done
+          echo "Public artifact ready: $(find _site -type f | wc -l) files"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

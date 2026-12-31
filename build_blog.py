@@ -315,23 +315,48 @@ def extract_image_url(msg) -> str | None:
     return None
 
 def clean_text_div(text_div) -> None:
-    for tag in text_div.find_all(['i', 'svg', 'video']):
+    allowed_tags = {
+        'div', 'p', 'br', 'a', 'b', 'strong', 'em', 'u', 's',
+        'blockquote', 'ul', 'ol', 'li', 'span', 'pre', 'code', 'img',
+    }
+    for tag in text_div.find_all(['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'i', 'svg', 'video']):
         tag.decompose()
     for img in text_div.find_all('img'):
         src = img.get('src', '')
-        if 'emoji' in img.get('class', []) or '/emoji/' in src:
+        if 'emoji' in img.get('class', []) or '/emoji/' in src or not (src.startswith('https://') or src.startswith('/')):
             img.decompose()
     for a in text_div.find_all('a'):
-        href = a.get('href', '')
-        # Убираем служебный JS-артефакт экспорта Telegram
-        if a.has_attr('onclick'):
-            del a['onclick']
+        href = (a.get('href') or '').strip()
         # Внутренняя ссылка на страницу группы вместо старого внешнего домена
         if 'ronjina.ru/gruppa.html' in href:
-            a['href'] = '/gruppa.html'
-        # Удаляем относительные ссылки поиска/хэштегов (?q=...) и пустые ссылки
+            href = '/gruppa.html'
+        # Удаляем относительные ссылки поиска/хэштегов (?q=...), опасные схемы (javascript:) и пустые ссылки
         if href.startswith('?') or not a.get_text(strip=True):
             a.decompose()
+            continue
+        if not (href.startswith('https://') or href.startswith('http://') or href.startswith('/')):
+            a.unwrap()
+            continue
+        a.attrs = {'href': href}
+        if href.startswith('http'):
+            a['target'] = '_blank'
+            a['rel'] = 'noopener noreferrer'
+    # Whitelist-санитизация остальных тегов и атрибутов (защита от XSS)
+    for tag in list(text_div.find_all(True)):
+        if tag.name not in allowed_tags:
+            tag.unwrap()
+            continue
+        if tag.name == 'a':
+            continue
+        if tag.name == 'img':
+            safe_src = tag.get('src', '')
+            safe_alt = tag.get('alt', '')
+            tag.attrs = {'src': safe_src, 'alt': safe_alt}
+        elif tag.name == 'div':
+            safe_cls = tag.get('class')
+            tag.attrs = {'class': safe_cls} if safe_cls else {}
+        else:
+            tag.attrs = {}
 
 def strip_hashtags(text: str) -> str:
     text = re.sub(r'<a\s+[^>]*href=["\']\?[^"\']*["\'][^>]*>[\s\S]*?</a>', '', text, flags=re.IGNORECASE)
